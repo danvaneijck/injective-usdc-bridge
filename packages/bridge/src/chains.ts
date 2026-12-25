@@ -9,7 +9,9 @@ import type { Network } from "./constants.js";
  * halves). Spans added 2026-10-16 for the newer chains are the largest range
  * each endpoint accepted, kept at or below where it started erroring. Limits
  * change without notice (Base Tenderly went from 500k to ~1k), so the indexer
- * falls through to the next endpoint instead of trusting any one.
+ * falls through to the next endpoint instead of trusting any one. Re-measured
+ * 2026-12-25: keyless Tenderly now states its cap in the error (Ethereum 1.5k,
+ * Linea 2.5k, OP 9k, Base 10k, Avalanche 20k) and dRPC's free tier takes 100.
  */
 export interface LogRpc {
   url: string;
@@ -149,8 +151,8 @@ const MAINNET: readonly Chain[] = [
       "https://mainnet.gateway.tenderly.co",
     ],
     logRpcs: [
-      { url: "https://mainnet.gateway.tenderly.co", span: 200_000 },
-      { url: "https://eth.drpc.org", span: 10_000 },
+      { url: "https://mainnet.gateway.tenderly.co", span: 1_500 },
+      { url: "https://eth.drpc.org", span: 100 },
     ],
     explorerTx: "https://etherscan.io/tx/{hash}",
     fastSource: true,
@@ -193,8 +195,11 @@ const MAINNET: readonly Chain[] = [
       "https://arbitrum.gateway.tenderly.co",
     ],
     logRpcs: [
-      { url: "https://arbitrum.gateway.tenderly.co", span: 2_000_000 },
       { url: "https://arb1.arbitrum.io/rpc", span: 5_000 },
+      // The free tier takes 100 blocks a request: a backup for the live edge.
+      { url: "https://arbitrum.drpc.org", span: 100 },
+      // Public access suspended as of 2026-12-25 (HTTP 429 at any span).
+      { url: "https://arbitrum.gateway.tenderly.co", span: 2_000_000 },
     ],
     explorerTx: "https://arbiscan.io/tx/{hash}",
     fastSource: true,
@@ -214,8 +219,8 @@ const MAINNET: readonly Chain[] = [
       "https://optimism.gateway.tenderly.co",
     ],
     logRpcs: [
-      { url: "https://optimism.gateway.tenderly.co", span: 1_000_000 },
-      { url: "https://optimism.drpc.org", span: 5_000 },
+      { url: "https://optimism.gateway.tenderly.co", span: 9_000 },
+      { url: "https://optimism.drpc.org", span: 100 },
     ],
     explorerTx: "https://optimistic.etherscan.io/tx/{hash}",
     fastSource: true,
@@ -283,7 +288,7 @@ const MAINNET: readonly Chain[] = [
       "https://avalanche.gateway.tenderly.co",
     ],
     logRpcs: [
-      { url: "https://avalanche.gateway.tenderly.co", span: 2_000_000 },
+      { url: "https://avalanche.gateway.tenderly.co", span: 20_000 },
       { url: "https://avalanche-c-chain-rpc.publicnode.com", span: 50_000 },
     ],
     explorerTx: "https://snowtrace.io/tx/{hash}",
@@ -300,7 +305,7 @@ const MAINNET: readonly Chain[] = [
     blockTimeMs: 2_000,
     rpcUrls: ["https://rpc.linea.build", "https://linea.gateway.tenderly.co"],
     logRpcs: [
-      { url: "https://linea.gateway.tenderly.co", span: 2_000_000 },
+      { url: "https://linea.gateway.tenderly.co", span: 2_500 },
       { url: "https://rpc.linea.build", span: 10_000 },
     ],
     explorerTx: "https://lineascan.build/tx/{hash}",
